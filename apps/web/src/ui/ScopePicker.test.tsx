@@ -286,6 +286,8 @@ const GERMAN_CAPABILITY_PHRASES: Readonly<Record<string, string>> = {
   'account-security.delete-passkey': 'einen Passkey löschen',
   'account-security.revoke-grant': 'den Zugriff einer anderen App widerrufen',
   'account-security.export-data': 'alle deine Daten exportieren',
+  'account-security.tracked-notifications':
+    'deine getrackten Handy-Benachrichtigungen speichern und löschen',
   'account-security.delete-account': 'dein Konto endgültig löschen',
   'portfolio.tax-regime': 'Steuerregime',
 };
