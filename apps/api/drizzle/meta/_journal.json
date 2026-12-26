@@ -848,6 +848,13 @@
       "when": 1793313146000,
       "tag": "0121_oauth_access_first_used",
       "breakpoints": true
+    },
+    {
+      "idx": 121,
+      "version": "7",
+      "when": 1798308000000,
+      "tag": "0122_beta_program",
+      "breakpoints": true
     }
   ]
 }

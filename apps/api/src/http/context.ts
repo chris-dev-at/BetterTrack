@@ -14,6 +14,7 @@ import { createMarketIntelRepository } from '../data/repositories/marketIntelRep
 import { createAuditRepository } from '../data/repositories/auditRepository';
 import { createConglomerateRepository } from '../data/repositories/conglomerateRepository';
 import { createIdeaRepository } from '../data/repositories/ideaRepository';
+import { createTrackedNotificationRepository } from '../data/repositories/trackedNotificationRepository';
 import { createFeedbackRepository } from '../data/repositories/feedbackRepository';
 import {
   createExpenseBudgetRepository,
@@ -179,6 +180,10 @@ import {
 import { createTwoFactorService, type TwoFactorService } from '../services/auth/twoFactorService';
 import { createChatService, type ChatService } from '../services/chat';
 import { createIdeasService, type IdeasService } from '../services/ideas/ideasService';
+import {
+  createNotificationTrackingService,
+  type NotificationTrackingService,
+} from '../services/notificationTracking/notificationTrackingService';
 import { createFeedbackService, type FeedbackService } from '../services/feedback/feedbackService';
 import { createExpenseService, type ExpenseService } from '../services/expenses/expenseService';
 import {
@@ -357,6 +362,8 @@ export interface AppContext {
   oauth: OAuthService;
   /** Authenticated feedback capture plus the owner-only admin triage queue. */
   feedback: FeedbackService;
+  /** Phone notifications forwarded by enabled accounts' Android app. */
+  notificationTracking: NotificationTrackingService;
   workboard: WorkboardService;
   /** Cached, resilience-wrapped market data over the Yahoo + manual providers (§5.1). */
   marketData: MarketDataService;
@@ -1659,6 +1666,11 @@ export function buildContext(deps: BuildContextDeps): AppContext {
   // One queue for web + native feedback. User identity is supplied by the
   // authenticated capture route; only the admin router exposes read/mutations.
   const feedback = createFeedbackService({ repo: createFeedbackRepository(db), notify, audit });
+  const notificationTracking = createNotificationTrackingService({
+    repo: createTrackedNotificationRepository(db),
+    encryptionKey: config.recordEncryption,
+    audit,
+  });
 
   // Broker CSV imports (§13.4 V4-P8): staged upload → preview → apply. Staging
   // has its own tables; every APPLY write routes through the portfolio/tax
@@ -2377,6 +2389,7 @@ export function buildContext(deps: BuildContextDeps): AppContext {
     apiKeys,
     oauth,
     feedback,
+    notificationTracking,
     workboard: guarded.workboard,
     marketData,
     assets: guarded.assets,

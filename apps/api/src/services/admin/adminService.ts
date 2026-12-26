@@ -869,6 +869,14 @@ export function createAdminService(deps: AdminServiceDeps) {
             }
           }
 
+          const changedBetaProgram =
+            input.betaProgram !== undefined && input.betaProgram !== target.betaProgram
+              ? input.betaProgram
+              : undefined;
+          if (changedBetaProgram !== undefined) {
+            await repo.setBetaProgram(target.id, changedBetaProgram);
+          }
+
           const user = await repo.findById(target.id);
           if (!user) throw notFound('User not found.', 'USER_NOT_FOUND');
           return {
@@ -880,6 +888,7 @@ export function createAdminService(deps: AdminServiceDeps) {
             changedEmail,
             changedUsername,
             changedChatBan,
+            changedBetaProgram,
             statusModerationId,
             roleModerationId,
             chatModerationId,
@@ -970,6 +979,17 @@ export function createAdminService(deps: AdminServiceDeps) {
           ...(mutation.chatModerationId
             ? { meta: { moderationId: mutation.chatModerationId } }
             : {}),
+        });
+      }
+
+      if (mutation.changedBetaProgram !== undefined) {
+        await audit.record({
+          actorId: actor.id,
+          action: AuditAction.UserBetaProgramChanged,
+          targetType: 'user',
+          targetId: mutation.target.id,
+          ip: actor.ip,
+          meta: { enabled: mutation.changedBetaProgram },
         });
       }
 

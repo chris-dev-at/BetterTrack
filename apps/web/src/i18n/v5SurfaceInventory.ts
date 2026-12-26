@@ -953,6 +953,11 @@ export const NON_V5_SURFACES = [
     note: 'Post-V5 admin rebuild W1 (#1406) ⌘K palette; localized and tested in its own feature change.',
   },
   {
+    path: 'admin/components/BetaProgramSwitch.tsx',
+    reason: 'no-v5-deliverable',
+    note: 'Post-V5 beta program membership switch (owner 2026-12-26); localized and tested in its own feature change.',
+  },
+  {
     path: 'admin/components/AnnouncementPreview.tsx',
     reason: 'no-v5-deliverable',
     note: 'Post-V5 admin rebuild W7a (#1909): the composer’s EN + DE banner preview; localized and tested in its own feature change.',
@@ -991,6 +996,11 @@ export const NON_V5_SURFACES = [
     path: 'admin/components/ui.tsx',
     reason: 'no-v5-deliverable',
     note: 'V1 admin control kit (#11); Q1 localized shared Spinner/CopyField defaults only.',
+  },
+  {
+    path: 'admin/components/NotificationExportButton.tsx',
+    reason: 'no-v5-deliverable',
+    note: 'Post-V5 beta program data download (owner 2026-12-26); localized and tested in its own feature change.',
   },
   {
     path: 'admin/pages/AnnouncementsPage.tsx',

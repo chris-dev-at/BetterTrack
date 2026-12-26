@@ -63,6 +63,10 @@ export const AuditAction = {
   // Per-user chat moderation (§13.4 V4-P0d).
   UserChatBanned: 'user.chat_banned',
   UserChatUnbanned: 'user.chat_unbanned',
+  /** Beta program switched on/off for one account; `meta.enabled`. */
+  UserBetaProgramChanged: 'user.beta_program_changed',
+  /** An admin downloaded the collected phone notifications; `meta` carries counts only. */
+  NotificationTrackingExported: 'notification_tracking.exported',
   UserRoleChanged: 'user.role_changed',
   UserUsernameChanged: 'user.username_changed',
   UserEmailChanged: 'user.email_changed',
@@ -275,6 +279,8 @@ export const AUDIT_PRESET_ACTIONS = {
     AuditAction.UserPasswordReset,
     AuditAction.UserChatBanned,
     AuditAction.UserChatUnbanned,
+    AuditAction.UserBetaProgramChanged,
+    AuditAction.NotificationTrackingExported,
     AuditAction.AdminUserNoteAdded,
     AuditAction.AdminUserNoteDeleted,
     AuditAction.InviteCreated,

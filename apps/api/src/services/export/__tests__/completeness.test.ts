@@ -163,6 +163,7 @@ describe('account-export deferrals', () => {
     'notification_cadences',
     'standing_order_runs',
     'standing_orders',
+    'tracked_notifications',
     'webhook_subscriptions',
     'widget_layouts',
   ];

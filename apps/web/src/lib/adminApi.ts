@@ -8,6 +8,7 @@ import {
   adminBackupStatusResponseSchema,
   adminHealthResponseSchema,
   adminInviteListResponseSchema,
+  adminNotificationTrackingExportSchema,
   adminOpsJobsResponseSchema,
   adminOpsProvidersResponseSchema,
   adminStatsSchema,
@@ -63,6 +64,7 @@ import {
   versionResponseSchema,
   type AdminBackupStatusResponse,
   type AdminHealthResponse,
+  type AdminNotificationTrackingExport,
   type AdminOpsJobsResponse,
   type AdminOpsProvidersResponse,
   type AdminFeedbackListResponse,
@@ -355,6 +357,12 @@ export async function createUser(body: CreateUserRequest): Promise<CreateUserRes
 export async function updateUser(id: string, body: UpdateUserRequest): Promise<AdminUser> {
   const data = await apiRequest<unknown>(`/admin/users/${id}`, { method: 'PATCH', body });
   return adminUserSchema.parse(data);
+}
+
+/** Every collected phone notification, grouped user → app (audit-logged). */
+export async function exportNotificationTracking(): Promise<AdminNotificationTrackingExport> {
+  const data = await apiRequest<unknown>('/admin/notification-tracking/export');
+  return adminNotificationTrackingExportSchema.parse(data);
 }
 
 export async function bulkUserAction(body: BulkUserActionRequest): Promise<BulkUserActionResponse> {

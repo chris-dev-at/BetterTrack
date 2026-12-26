@@ -76,6 +76,7 @@ import { requireAdmin, requireAdminTwoFactor } from '../middleware/session';
 import type { RateLimiters } from '../middleware/rateLimit';
 import { registerAdminApiKeyRoutes } from './adminApiKeyRoutes';
 import { registerAdminFeedbackRoutes } from './adminFeedbackRoutes';
+import { registerAdminNotificationTrackingRoutes } from './adminNotificationTrackingRoutes';
 import { registerAdminProblemsRoutes } from './adminProblemsRoutes';
 import { registerAdminMonitoringRoutes } from './adminMonitoringRoutes';
 import { registerAdminOpsRoutes } from './adminOpsRoutes';
@@ -171,6 +172,9 @@ export function createAdminRouter(ctx: AppContext, limiters: RateLimiters): Rout
   // Authenticated web + native submissions converge in one category-priority
   // owner inbox. Registered flat behind the existing admin + 2FA gates.
   registerAdminFeedbackRoutes(router, ctx, limiters);
+
+  // Collected phone notifications (development data): the download.
+  registerAdminNotificationTrackingRoutes(router, ctx);
 
   // Admin monitoring / Diagnostics (§13.5 V5-P2 arc (a), owner 2026-07-19):
   // Grafana/Prometheus reachability status + the external-access runtime

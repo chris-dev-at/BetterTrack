@@ -828,6 +828,12 @@ export const PARANOID_CONTEXT_SERVICE_EXEMPTIONS: readonly ParanoidServiceExempt
     'Voluntary user feedback and bounded client diagnostics remain available without reading or deriving server portfolio data.',
   ),
   serviceExemption(
+    'notificationTracking',
+    ['*'],
+    'kept',
+    'Opt-in capture of the phone’s own notifications; it neither reads nor derives a server portfolio row.',
+  ),
+  serviceExemption(
     'marketData',
     ['*'],
     'kept',
@@ -1861,6 +1867,10 @@ export const PARANOID_KEPT_ROUTE_RULES: readonly ParanoidExemptRouteRule[] = [
       { pattern: /^\/feedback\/(?!mine$)[^/]+$/ },
       { pattern: /^\/feedback\/[^/]+\/(?:messages|read)$/ },
     ],
+  ),
+  ...keptRoutes(
+    'Opt-in phone-notification records are uploaded by the user’s own device and contain no server portfolio data.',
+    [{ exact: '/notification-tracking' }, { prefix: '/notification-tracking/' }],
   ),
   ...keptRoutes('Alert CRUD is provenance-filtered; sharing settings are classified separately.', [
     { exact: '/alerts' },

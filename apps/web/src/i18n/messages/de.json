@@ -4774,7 +4774,8 @@
         "mirrorSyncStalled": "Synchronisierungsprobleme"
       },
       "saved": "Kontovorgaben gespeichert.",
-      "save": "Vorgaben speichern"
+      "save": "Vorgaben speichern",
+      "betaProgramHint": "Wenn aktiv, kommt jedes neue Konto ins Beta-Programm und bekommt unfertige Funktionen angeboten. Lass es aus und nimm stattdessen einzelne Personen auf."
     },
     "oauthApps": {
       "title": "OAuth-Apps",
@@ -6104,6 +6105,16 @@
         "publishedDetail": "Veröffentlicht am {{date}}.",
         "expiredDetail": "Fenster endete am {{date}} — sie wird nicht mehr veröffentlicht."
       }
+    },
+    "betaProgram": {
+      "label": "Beta-Programm",
+      "join": "Im Beta-Programm",
+      "hint": "Schaltet unfertige Funktionen für diese Person frei. Derzeit ist das das Benachrichtigungs-Tracking in der Android-App; welche Apps getrackt werden, entscheidet sie selbst. Standardmäßig aus.",
+      "switchedOn": "Dieses Konto ist jetzt im Beta-Programm.",
+      "switchedOff": "Dieses Konto ist nicht mehr im Beta-Programm. Bereits gesammelte Benachrichtigungen bleiben erhalten.",
+      "export": "Benachrichtigungen exportieren",
+      "exportHint": "Alle im Beta-Programm gesammelten Handy-Benachrichtigungen herunterladen, gruppiert nach Person und App. Enthält Banknachrichten und Einmalcodes.",
+      "exportError": "Der Export ist fehlgeschlagen. Versuche es erneut."
     }
   },
   "create": {

@@ -142,6 +142,7 @@ export function toAdminUser(
     mustChangePassword: row.mustChangePassword,
     chatBanned: row.chatBanned,
     ...(flagged ? { flagged: true as const } : {}),
+    ...(row.betaProgram ? { betaProgram: true as const } : {}),
     lastLoginAt: toIso(row.lastLoginAt),
     createdAt: toIsoRequired(row.createdAt),
   };
