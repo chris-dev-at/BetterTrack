@@ -77,6 +77,12 @@ Four dependencies sit partly outside the automated lanes and are therefore
   `packages/config` moves its lint toolchain to `devDependencies` (which would
   also end the `--prod` exposure), and re-run `pnpm audit --prod` to confirm.
 
+The other `pnpm.overrides` floors raised on 2026-12-26 (`cross-spawn@7`,
+`engine.io`, `es-toolkit`, `hono`, `semver@7`, `ws@8`) only stop a re-lock from
+falling back to a vulnerable release inside the parent's own range. `tar` is the
+exception: `^8.0.2` is a major ahead of what `re2 > node-gyp` 13.0 declares, and
+it can go once `re2` is raised to a release whose `node-gyp` asks for tar 8.
+
 Dependabot owns GitHub Actions and npm updates. Renovate owns the deployable
 Dockerfiles via [`renovate.json`](../renovate.json): its Dockerfile manager
 updates every `FROM` stage and groups base-image digest changes into one
