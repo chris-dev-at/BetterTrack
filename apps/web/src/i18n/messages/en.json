@@ -345,7 +345,7 @@
         "notifications:write": "Mark your notifications as read and change your notification settings",
         "chat:read": "Read your messages",
         "chat:write": "Send messages on your behalf",
-        "account:security": "Manage your account security: sign-in sessions, two-factor, password change, app PIN, passkeys and connected apps — including deleting a passkey, revoking another app's access, moving portfolios in and out of a vault, permanently deleting a vault, exporting all your data and permanently deleting your account",
+        "account:security": "Manage your account security: sign-in sessions, two-factor, password change, app PIN, passkeys and connected apps — including deleting a passkey, revoking another app's access, moving portfolios in and out of a vault, permanently deleting a vault, exporting all your data, storing and deleting your tracked phone notifications and permanently deleting your account",
         "alerts:read": "View your price alerts",
         "alerts:write": "Create, edit, re-arm and delete your price alerts",
         "cash:read": "View your cash tags, budgets, rules, summaries and trends",
@@ -399,7 +399,7 @@
         },
         "accountSecurity": {
           "label": "Account security",
-          "description": "Manage sign-in sessions, two-factor authentication, password, the app PIN, passkeys and connected apps — including deleting a passkey, revoking another app's access, moving portfolios in and out of a vault, permanently deleting a vault, exporting all your data and permanently deleting your account."
+          "description": "Manage sign-in sessions, two-factor authentication, password, the app PIN, passkeys and connected apps — including deleting a passkey, revoking another app's access, moving portfolios in and out of a vault, permanently deleting a vault, exporting all your data, storing and deleting your tracked phone notifications and permanently deleting your account."
         },
         "feedback": {
           "label": "Feedback",
@@ -4774,7 +4774,8 @@
         "mirrorSyncStalled": "mirror.sync_stalled"
       },
       "saved": "Account defaults saved.",
-      "save": "Save defaults"
+      "save": "Save defaults",
+      "betaProgramHint": "When on, every new account joins the beta program and is offered unfinished features. Leave this off and add individual people instead."
     },
     "oauthApps": {
       "title": "OAuth apps",
@@ -6104,6 +6105,16 @@
         "publishedDetail": "Published {{date}}.",
         "expiredDetail": "Window closed {{date}} — it will not be published."
       }
+    },
+    "betaProgram": {
+      "label": "Beta program",
+      "join": "In the beta program",
+      "hint": "Unlocks unfinished features for this person. Right now that is notification tracking in the Android app; they still choose which apps are tracked. Off by default.",
+      "switchedOn": "This account is now in the beta program.",
+      "switchedOff": "This account left the beta program. Notifications already collected are kept.",
+      "export": "Export notifications",
+      "exportHint": "Download every phone notification collected in the beta program, grouped by user and app. Contains bank messages and one-time codes.",
+      "exportError": "The export failed. Try again."
     }
   },
   "create": {

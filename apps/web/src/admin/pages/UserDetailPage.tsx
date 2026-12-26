@@ -27,6 +27,7 @@ import { useWorkspaceEyebrow } from '../useWorkspaceEyebrow';
 import { ActorValue, AuditEntryDrawer, stringify } from '../components/AuditEntryDrawer';
 import { EmailLogTable } from '../components/EmailLogTable';
 import { Modal } from '../components/Modal';
+import { BetaProgramSwitch } from '../components/BetaProgramSwitch';
 import {
   Alert,
   AsyncReadState,
@@ -338,6 +339,7 @@ export function UserDetailPage() {
         ) : null}
         {user.flagged ? <Badge tone="amber">{t('admin.users.flags.underReview')}</Badge> : null}
         {user.chatBanned ? <Badge tone="red">{t('admin.users.flags.chatBanned')}</Badge> : null}
+        {user.betaProgram ? <Badge tone="sky">{t('admin.betaProgram.label')}</Badge> : null}
         {user.mustChangePassword ? (
           <Badge tone="amber">{t('admin.users.flags.mustChangePassword')}</Badge>
         ) : null}
@@ -558,6 +560,13 @@ function SummaryTab({
           {t('admin.userDetail.profile')}
         </h2>
         <ProfileSection user={user} onSaved={onSaved} onError={onError} />
+      </Panel>
+
+      <Panel>
+        <h2 className="mb-3 text-[12px] font-semibold uppercase tracking-[0.1em] text-neutral-200">
+          {t('admin.betaProgram.label')}
+        </h2>
+        <BetaProgramSwitch userId={user.id} enabled={user.betaProgram === true} onSaved={onSaved} />
       </Panel>
 
       <Panel>

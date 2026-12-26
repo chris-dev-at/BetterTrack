@@ -218,6 +218,10 @@ export const users = pgTable(
     // account-default has chat disabled starts with this flag set (never applied
     // retroactively to existing accounts).
     chatBanned: boolean('chat_banned').notNull().default(false),
+    // Beta program: OFF for every account; an admin switches individuals on. Its
+    // members are offered unfinished features — today phone-notification
+    // tracking, where it gates uploads and whether the Android app shows it.
+    betaProgram: boolean('beta_program').notNull().default(false),
     // Discreet mode (§13.5 V5-P13 arc (a)). Per-user quick toggle that masks every
     // absolute money amount in the SPA (balances, values, cash, tx amounts,
     // tooltips, chart axes) while percentages/relative values keep rendering.
@@ -877,6 +881,46 @@ export const feedback = pgTable(
         or
         (${t.status} not in ('declined', 'shipped') and ${t.declinedReason} is null and ${t.shippedVersion} is null)
       )`,
+    ),
+  ],
+);
+
+/**
+ * Phone notifications the official Android app forwarded for an account an admin
+ * enabled (`users.beta_program`) — raw development data for automatic
+ * bookings. `content` is a secretBox envelope over the JSON body: banks push
+ * balances and one-time codes, so neither a dump nor a backup may hold them in
+ * the clear. The package name stays readable because every read groups by it.
+ *
+ * Deleting a record is an ERASURE: `deleted_at` is stamped and every column that
+ * says anything about the notification becomes NULL, which the CHECK enforces.
+ * `client_id` (random, content-free) survives so that a retried upload cannot
+ * resurrect a deleted record.
+ */
+export const trackedNotifications = pgTable(
+  'tracked_notifications',
+  {
+    id: uuid('id').primaryKey().$defaultFn(newId),
+    userId: uuid('user_id')
+      .notNull()
+      .references(() => users.id, { onDelete: 'cascade' }),
+    clientId: uuid('client_id').notNull(),
+    packageName: varchar('package_name', { length: 255 }),
+    appLabel: varchar('app_label', { length: 200 }),
+    content: text('content'),
+    postedAt: timestamp('posted_at', { withTimezone: true }),
+    receivedAt: timestamp('received_at', { withTimezone: true }).notNull().defaultNow(),
+    deletedAt: timestamp('deleted_at', { withTimezone: true }),
+  },
+  (t) => [
+    uniqueIndex('tracked_notifications_user_client_unique').on(t.userId, t.clientId),
+    // Both list reads page newest-first on the time-sortable id.
+    index('tracked_notifications_user_id_idx').on(t.userId, t.id),
+    index('tracked_notifications_user_package_idx').on(t.userId, t.packageName, t.id),
+    check(
+      'tracked_notifications_erased_when_deleted',
+      sql`(${t.deletedAt} is null and ${t.packageName} is not null and ${t.appLabel} is not null and ${t.content} is not null and ${t.postedAt} is not null)
+        or (${t.deletedAt} is not null and ${t.packageName} is null and ${t.appLabel} is null and ${t.content} is null and ${t.postedAt} is null)`,
     ),
   ],
 );
@@ -3331,6 +3375,7 @@ export type ProblemRow = typeof problems.$inferSelect;
 export type NewProblemRow = typeof problems.$inferInsert;
 export type FeedbackRow = typeof feedback.$inferSelect;
 export type NewFeedbackRow = typeof feedback.$inferInsert;
+export type TrackedNotificationRow = typeof trackedNotifications.$inferSelect;
 export type FeedbackMessageRow = typeof feedbackMessages.$inferSelect;
 export type NewFeedbackMessageRow = typeof feedbackMessages.$inferInsert;
 export type UsageEventRow = typeof usageEvents.$inferSelect;

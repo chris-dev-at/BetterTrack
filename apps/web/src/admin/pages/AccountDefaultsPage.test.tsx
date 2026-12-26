@@ -40,6 +40,7 @@ function makeDefaults(overrides: Partial<AccountDefaultsResponse> = {}): Account
     chatEnabled: true,
     defaultPortfolioVisibility: 'private',
     developerStatus: false,
+    betaProgram: false,
     notificationMatrix: makeMatrix(),
     // V5-P0 kill-switch default: neither channel offered.
     channelsConfigurable: { telegram: false, discord: false },

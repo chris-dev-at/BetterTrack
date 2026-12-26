@@ -173,6 +173,7 @@ function buildInertContext(): AppContext {
     apiKeys: inertService('apiKeys'),
     oauth: inertService('oauth'),
     feedback: inertService('feedback'),
+    notificationTracking: inertService('notificationTracking'),
     workboard: inertService('workboard'),
     marketData: inertService('marketData'),
     assets: inertService('assets'),

@@ -157,6 +157,7 @@ const accountDefaults: AccountDefaultsResponse = {
   chatEnabled: true,
   defaultPortfolioVisibility: 'private',
   developerStatus: false,
+  betaProgram: false,
   notificationMatrix: makeMatrix(),
   channelsConfigurable: { telegram: false, discord: false },
 };

@@ -51,6 +51,7 @@ export const AI_DAILY_CAP_KEY = 'ai_daily_cap';
 export const ACCOUNT_DEFAULT_CHAT_ENABLED_KEY = 'account_default_chat_enabled';
 export const ACCOUNT_DEFAULT_PORTFOLIO_VISIBILITY_KEY = 'account_default_portfolio_visibility';
 export const ACCOUNT_DEFAULT_DEVELOPER_STATUS_KEY = 'account_default_developer_status';
+export const ACCOUNT_DEFAULT_BETA_PROGRAM_KEY = 'account_default_beta_program';
 export const ACCOUNT_DEFAULT_NOTIFICATION_MATRIX_KEY = 'account_default_notification_matrix';
 
 /** Defaults applied when a key has no row yet (§6.12). */
@@ -61,6 +62,7 @@ export const DEFAULT_BETA_MODE = false;
 export const DEFAULT_ACCOUNT_CHAT_ENABLED = true;
 export const DEFAULT_ACCOUNT_PORTFOLIO_VISIBILITY: PortfolioVisibility = 'private';
 export const DEFAULT_ACCOUNT_DEVELOPER_STATUS = false;
+export const DEFAULT_ACCOUNT_BETA_PROGRAM = false;
 
 /**
  * The lean notification matrix a fresh account resolves to with NO stored
@@ -244,6 +246,7 @@ export function createAppSettingsService(deps: AppSettingsServiceDeps) {
       byKey.get(ACCOUNT_DEFAULT_PORTFOLIO_VISIBILITY_KEY)?.value,
     );
     const developerRow = byKey.get(ACCOUNT_DEFAULT_DEVELOPER_STATUS_KEY);
+    const betaRow = byKey.get(ACCOUNT_DEFAULT_BETA_PROGRAM_KEY);
     const notificationMatrix = resolveStoredNotificationMatrix(
       byKey.get(ACCOUNT_DEFAULT_NOTIFICATION_MATRIX_KEY)?.value,
     );
@@ -258,6 +261,8 @@ export function createAppSettingsService(deps: AppSettingsServiceDeps) {
         typeof developerRow?.value === 'boolean'
           ? developerRow.value
           : DEFAULT_ACCOUNT_DEVELOPER_STATUS,
+      betaProgram:
+        typeof betaRow?.value === 'boolean' ? betaRow.value : DEFAULT_ACCOUNT_BETA_PROGRAM,
       notificationMatrix,
     };
   }
@@ -379,6 +384,9 @@ export function createAppSettingsService(deps: AppSettingsServiceDeps) {
       }
       if (input.developerStatus !== undefined) {
         await repo.upsert(ACCOUNT_DEFAULT_DEVELOPER_STATUS_KEY, input.developerStatus, updatedBy);
+      }
+      if (input.betaProgram !== undefined) {
+        await repo.upsert(ACCOUNT_DEFAULT_BETA_PROGRAM_KEY, input.betaProgram, updatedBy);
       }
       if (input.notificationMatrix !== undefined) {
         await repo.upsert(

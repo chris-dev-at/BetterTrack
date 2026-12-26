@@ -128,7 +128,7 @@ export const OAUTH_SCOPE_LABELS: Record<ApiKeyScope, string> = {
   // And, through the `/account` module row, the full data export
   // and account deletion. First-party-only for OAuth apps (see below).
   'account:security':
-    "Manage your account security: sign-in sessions, two-factor, password change, app PIN, passkeys and connected apps — including deleting a passkey, revoking another app's access, moving portfolios in and out of a vault, permanently deleting a vault, exporting all your data and permanently deleting your account",
+    "Manage your account security: sign-in sessions, two-factor, password change, app PIN, passkeys and connected apps — including deleting a passkey, revoking another app's access, moving portfolios in and out of a vault, permanently deleting a vault, exporting all your data, storing and deleting your tracked phone notifications and permanently deleting your account",
   // #405 — plain-language consent copy for the price-alerts scopes.
   'alerts:read': 'View your price alerts',
   'alerts:write': 'Create, edit, re-arm and delete your price alerts',
@@ -290,6 +290,16 @@ export const OAUTH_SCOPE_CAPABILITY_CLAIMS = [
     ],
     enPhrase: 'exporting all your data',
     reason: 'The export archive holds every portfolio, transaction and account record.',
+  },
+  {
+    id: 'account-security.tracked-notifications',
+    scope: 'account:security',
+    routes: [
+      { method: 'POST', path: '/notification-tracking/notifications' },
+      { method: 'DELETE', path: '/notification-tracking/notifications/{id}' },
+    ],
+    enPhrase: 'storing and deleting your tracked phone notifications',
+    reason: 'Beta program: bank notifications leave the phone, and a deletion is irreversible.',
   },
   {
     id: 'account-security.delete-account',

@@ -26,13 +26,18 @@ import type { AppSettingsService } from '../appSettings/appSettingsService';
  *  - **notification matrix** → seed ONLY the cells that differ from the code lean
  *    default as per-(channel, type) overrides, so an unchanged panel writes
  *    nothing and the account keeps resolving the live lean default.
+ *  - **beta program on** → make the new account a member (OFF unless an admin
+ *    changed the default).
  *  - **developer status** → INERT (§13.4 V4-P0d, V6-9): the default is stored on
  *    the app-settings side but has zero per-account effect today, so nothing is
  *    written here.
  */
 export interface ApplyAccountDefaultsDeps {
   appSettings: Pick<AppSettingsService, 'getAccountDefaults'>;
-  userRepo: Pick<UserRepository, 'setChatBanned' | 'setDefaultPortfolioVisibility'>;
+  userRepo: Pick<
+    UserRepository,
+    'setChatBanned' | 'setDefaultPortfolioVisibility' | 'setBetaProgram'
+  >;
   notificationRepo: Pick<NotificationRepository, 'upsertChannelConfig'>;
 }
 
@@ -51,6 +56,10 @@ export async function applyAccountDefaultsAtRegistration(
   // Only write the visibility preference when it diverges from the column default.
   if (defaults.defaultPortfolioVisibility !== 'private') {
     await userRepo.setDefaultPortfolioVisibility(userId, defaults.defaultPortfolioVisibility);
+  }
+
+  if (defaults.betaProgram) {
+    await userRepo.setBetaProgram(userId, true);
   }
 
   // Seed only the notification cells that differ from the code lean default.

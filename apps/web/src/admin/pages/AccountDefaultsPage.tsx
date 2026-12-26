@@ -82,6 +82,7 @@ export function AccountDefaultsPage() {
   const [chatEnabled, setChatEnabled] = useState(true);
   const [visibility, setVisibility] = useState<PortfolioVisibility>('private');
   const [developerStatus, setDeveloperStatus] = useState(false);
+  const [betaProgram, setBetaProgram] = useState(false);
   const [matrix, setMatrix] = useState<NotificationMatrix | null>(null);
   // V5-P0 kill-switch: which of the additive channels this deployment offers
   // at all. Off ⇒ the matrix editor hides those columns entirely.
@@ -95,6 +96,7 @@ export function AccountDefaultsPage() {
     setChatEnabled(data.chatEnabled);
     setVisibility(data.defaultPortfolioVisibility);
     setDeveloperStatus(data.developerStatus);
+    setBetaProgram(data.betaProgram);
     setMatrix(data.notificationMatrix);
     setChannelsConfigurable(data.channelsConfigurable);
   }, [data]);
@@ -120,11 +122,13 @@ export function AccountDefaultsPage() {
         chatEnabled,
         defaultPortfolioVisibility: visibility,
         developerStatus,
+        betaProgram,
         notificationMatrix: current,
       });
       setChatEnabled(next.chatEnabled);
       setVisibility(next.defaultPortfolioVisibility);
       setDeveloperStatus(next.developerStatus);
+      setBetaProgram(next.betaProgram);
       setMatrix(next.notificationMatrix);
       setChannelsConfigurable(next.channelsConfigurable);
       setSaved(true);
@@ -246,6 +250,30 @@ export function AccountDefaultsPage() {
                 onChange={(e) => {
                   setSaved(false);
                   setDeveloperStatus(e.target.checked);
+                }}
+              />
+            </label>
+
+            <label
+              htmlFor="default-beta-program"
+              className="flex items-start justify-between gap-3 rounded-md border border-neutral-700 px-3 py-3"
+            >
+              <span className="flex flex-col gap-1">
+                <span className="text-sm font-medium text-neutral-100">
+                  {t('admin.betaProgram.label')}
+                </span>
+                <span className="text-sm text-neutral-400">
+                  {t('admin.accountDefaults.betaProgramHint')}
+                </span>
+              </span>
+              <input
+                id="default-beta-program"
+                type="checkbox"
+                className="mt-1 h-4 w-4 accent-sky-500"
+                checked={betaProgram}
+                onChange={(e) => {
+                  setSaved(false);
+                  setBetaProgram(e.target.checked);
                 }}
               />
             </label>

@@ -86,6 +86,9 @@ export const EXPORT_TABLE_CLASSIFICATION: Record<string, TableClassification> = 
   // deliberately omits those diagnostics, while the full export preserves them.
   feedback: exported('feedback'),
   feedback_messages: exported('feedbackMessages'),
+  tracked_notifications: deferred(
+    'Phone notifications the user let the Android app forward (development data collection), encrypted at rest; readable and deletable one by one in the app.',
+  ),
   conglomerates: exported('conglomerates'),
   conglomerate_positions: exported('conglomeratePositions'),
   share_links: exported('conglomerateShareLinks'),
@@ -597,6 +600,8 @@ export const PARANOID_TABLE_CLASSIFICATION: Record<string, ParanoidClassificatio
   two_factor_recovery_codes: 'server',
   passkeys: 'server',
   device_tokens: 'server',
+  // Admin-enabled AND user-enabled capture of the phone's own notifications.
+  tracked_notifications: 'server',
   push_subscriptions: 'server',
   // Account-level server-mode tax-documentation metadata. The surface is
   // killed for paranoid accounts with the rest of server tax reporting.

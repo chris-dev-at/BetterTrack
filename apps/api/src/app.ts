@@ -47,6 +47,7 @@ import { createImportsRouter } from './http/routes/importsRoutes';
 import { createCustomAssetsRouter } from './http/routes/customAssetsRoutes';
 import { createMarketIntelRouter } from './http/routes/marketIntelRoutes';
 import { createMirrorchainRouter } from './http/routes/mirrorchainRoutes';
+import { createNotificationTrackingRouter } from './http/routes/notificationTrackingRoutes';
 import { createNotificationsRouter } from './http/routes/notificationsRoutes';
 import { createOAuthPublicRouter, createOAuthRouter } from './http/routes/oauthRoutes';
 import {
@@ -273,6 +274,7 @@ export function createApp(ctx: AppContext) {
   app.use('/api/v1/mirrorchain', createMirrorchainRouter(ctx, limiters));
   app.use('/api/v1/chat', requireFeature(ctx, 'chat'), createChatRouter(ctx));
   app.use('/api/v1/notifications', createNotificationsRouter(ctx));
+  app.use('/api/v1/notification-tracking', createNotificationTrackingRouter(ctx));
   app.use('/api/v1/alerts', requireFeature(ctx, 'alerts'), createAlertsRouter(ctx));
   // Local-AI capability read (§13.5 V5-P12): ALWAYS mounted, returns the
   // "disabled" shape when unconfigured (never a 404), so the SPA has one stable

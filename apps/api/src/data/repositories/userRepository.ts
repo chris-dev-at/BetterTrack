@@ -260,6 +260,14 @@ function createUserQueries(db: Database) {
         .where(eq(users.id, id));
     },
 
+    /** Add one account to the beta program, or remove it. */
+    async setBetaProgram(id: string, enabled: boolean): Promise<void> {
+      await db
+        .update(users)
+        .set({ betaProgram: enabled, updatedAt: new Date() })
+        .where(eq(users.id, id));
+    },
+
     /** Whether the user shares their whole watchlist with friends (§6.9, §13.2 V2-P9). */
     async getWatchlistVisibility(id: string): Promise<'private' | 'friends'> {
       const [row] = await db

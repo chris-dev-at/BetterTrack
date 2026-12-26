@@ -608,6 +608,15 @@ export const MODULE_POLICIES = [
     read: 'notifications:read',
     write: 'notifications:write',
   },
+  // Tracked phone notifications hold bank messages and one-time codes, so they
+  // sit behind the first-party-only scope instead of `notifications:*`; the
+  // router additionally refuses personal keys.
+  {
+    prefix: '/notification-tracking',
+    kind: 'scope',
+    read: ACCOUNT_SECURITY_SCOPE,
+    write: ACCOUNT_SECURITY_SCOPE,
+  },
   // #396: friend chat (V3-P8) shipped without a row here, so every bearer
   // request to /chat/* fell through to the session-only default — a 403 no
   // matter which scopes the token held. Cookie sessions bypass this map, which

@@ -118,6 +118,9 @@ export type UpdateAdminSessionPolicyRequest = z.infer<typeof updateAdminSessionP
  *    for portfolios they create later (the auto-provisioned "Main" stays private).
  *  - `developerStatus` — a stored, INERT flag consumed only when V6-9 ships; it
  *    has zero behavioral effect today.
+ *  - `betaProgram` — whether the new account joins the beta program (today:
+ *    phone-notification tracking in the Android app). OFF by default; an
+ *    existing account is switched on the user's detail page.
  *  - `notificationMatrix` — the per-type × channel matrix a new account is seeded
  *    with, pre-filled with the V4-P0c lean email default. Only cells that differ
  *    from the code lean default are written as overrides at registration.
@@ -127,6 +130,7 @@ export const accountDefaultsSchema = z
     chatEnabled: z.boolean(),
     defaultPortfolioVisibility: portfolioVisibilitySchema,
     developerStatus: z.boolean(),
+    betaProgram: z.boolean(),
     notificationMatrix: notificationMatrixSchema,
   })
   .strict();
@@ -150,6 +154,7 @@ export const updateAccountDefaultsRequestSchema = z
     chatEnabled: z.boolean().optional(),
     defaultPortfolioVisibility: portfolioVisibilitySchema.optional(),
     developerStatus: z.boolean().optional(),
+    betaProgram: z.boolean().optional(),
     notificationMatrix: notificationMatrixSchema.optional(),
   })
   .strict()
@@ -158,6 +163,7 @@ export const updateAccountDefaultsRequestSchema = z
       d.chatEnabled !== undefined ||
       d.defaultPortfolioVisibility !== undefined ||
       d.developerStatus !== undefined ||
+      d.betaProgram !== undefined ||
       d.notificationMatrix !== undefined,
     { message: 'Provide at least one default to update.' },
   );
@@ -198,6 +204,11 @@ export const adminUserSchema = z
      * marker, not a suspension — see `admin_user_flags`.
      */
     flagged: z.literal(true).optional(),
+    /**
+     * The account is in the beta program. Additive and
+     * present ONLY when on, exactly as `flagged` above.
+     */
+    betaProgram: z.literal(true).optional(),
     lastLoginAt: z.string().datetime().nullable(),
     createdAt: z.string().datetime(),
   })
@@ -422,6 +433,8 @@ export const updateUserRequestSchema = z
     email: emailSchema.optional(),
     /** Admin chat ban toggle (§13.4 V4-P0d): true bans, false unbans (instant). */
     chatBanned: z.boolean().optional(),
+    /** Beta program membership: unlocks unfinished features for this account. */
+    betaProgram: z.boolean().optional(),
     /**
      * Why. Required when the request MODERATES, optional otherwise — a rename
      * or an e-mail correction is administration, not moderation, and demanding
@@ -439,7 +452,8 @@ export const updateUserRequestSchema = z
       d.role !== undefined ||
       d.username !== undefined ||
       d.email !== undefined ||
-      d.chatBanned !== undefined,
+      d.chatBanned !== undefined ||
+      d.betaProgram !== undefined,
     { message: 'Provide at least one field to update.' },
   )
   .superRefine((d, ctx) => {
