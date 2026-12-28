@@ -427,6 +427,32 @@ export function formatDateTimeSeconds(iso: string | null | undefined): string {
   return Number.isNaN(date.getTime()) ? EM_DASH : formatters().dateTimeSeconds.format(date);
 }
 
+// Cached per locale — Intl formatter construction is expensive and this runs
+// once per row per render. Rebuilt only when the language switches.
+let relativeFormatter: Intl.RelativeTimeFormat | null = null;
+let relativeFormatterLocale = '';
+
+function relativeTimeFormatter(): Intl.RelativeTimeFormat {
+  const locale = getFormatLocale();
+  if (!relativeFormatter || relativeFormatterLocale !== locale) {
+    relativeFormatter = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' });
+    relativeFormatterLocale = locale;
+  }
+  return relativeFormatter;
+}
+
+/** ISO timestamp of a past event → short relative label ("5 minutes ago", "yesterday"). */
+export function formatRelativeTime(iso: string): string {
+  const formatter = relativeTimeFormatter();
+  const diffMs = new Date(iso).getTime() - Date.now();
+  const diffMinutes = Math.round(diffMs / 60_000);
+  if (Math.abs(diffMinutes) < 60) return formatter.format(diffMinutes, 'minute');
+  const diffHours = Math.round(diffMinutes / 60);
+  if (Math.abs(diffHours) < 24) return formatter.format(diffHours, 'hour');
+  const diffDays = Math.round(diffHours / 24);
+  return formatter.format(diffDays, 'day');
+}
+
 /** `YYYY-MM-DD` in the display zone — `en-CA` renders exactly that, in any locale. */
 const DISPLAY_DAY = new Intl.DateTimeFormat('en-CA', {
   timeZone: DISPLAY_TIME_ZONE,

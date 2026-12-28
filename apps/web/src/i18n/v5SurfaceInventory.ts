@@ -1003,6 +1003,16 @@ export const NON_V5_SURFACES = [
     note: 'Post-V5 beta program data download (owner 2026-12-26); localized and tested in its own feature change.',
   },
   {
+    path: 'admin/components/TrackedNotificationDetail.tsx',
+    reason: 'no-v5-deliverable',
+    note: 'Post-V5 beta program notification viewer (owner 2026-12-28): everything stored about one record; localized and tested in its own feature change.',
+  },
+  {
+    path: 'admin/components/TrackedNotificationRecords.tsx',
+    reason: 'no-v5-deliverable',
+    note: 'Post-V5 beta program notification viewer (owner 2026-12-28): one person’s records; localized and tested in its own feature change.',
+  },
+  {
     path: 'admin/pages/AnnouncementsPage.tsx',
     reason: 'no-v5-deliverable',
     note: 'V4-P5 announcement composer (#519); rebuilt on the W2 token layer and catalogued in EN + DE by post-V5 admin wave 7a (#1909).',
@@ -1031,6 +1041,11 @@ export const NON_V5_SURFACES = [
     path: 'admin/pages/OverviewPage.tsx',
     reason: 'no-v5-deliverable',
     note: 'Post-V5 admin rebuild W1 (#1406) operator Overview; localized and tested in its own feature change.',
+  },
+  {
+    path: 'admin/pages/PhoneNotificationsPage.tsx',
+    reason: 'no-v5-deliverable',
+    note: 'Post-V5 beta program notification viewer (owner 2026-12-28): who is collecting and what arrived; localized and tested in its own feature change.',
   },
   {
     path: 'admin/pages/ProvidersPage.tsx',
@@ -1533,6 +1548,11 @@ export const NON_V5_ROUTES = [
     note: 'Post-V5 admin rebuild W3 (#1406): the #1316 inbox URL, kept as a redirect into the Support workspace that replaced it.',
   },
   { path: '/admin/invites', reason: 'no-v5-deliverable', note: 'V1 invite management.' },
+  {
+    path: '/admin/phone-notifications',
+    reason: 'no-v5-deliverable',
+    note: 'Post-V5 beta program notification viewer (owner 2026-12-28): the People tab over what beta members’ phones sent.',
+  },
   {
     path: '/admin/registration',
     reason: 'no-v5-deliverable',
@@ -2309,7 +2329,12 @@ export const V5_ASYNC_STATE_DEBT: V5AsyncStateDebtLedger = {};
 // the palette's existing two reads are not in the debt ledger either. The fourth
 // new section (feature flags) reads nothing at all — the registry is a contract
 // constant — so it adds no site. The debt ceiling below is therefore unchanged.
-export const DEFERRED_NON_V5_ASYNC_READ_SITE_BASELINE = 84;
+//
+// 84 → 87 with the phone-notification viewer (beta program, owner 2026-12-28):
+// the overview, one person's records, and the `/admin/stats` read every People
+// page makes for the tab strip's decorative counts. The first two render
+// `AsyncReadState` for loading and error, so the debt ceiling is unchanged.
+export const DEFERRED_NON_V5_ASYNC_READ_SITE_BASELINE = 87;
 
 // PARANOID-E6 (#1416) pays down one gap: PerformanceChartWidget's single-portfolio
 // `historyQuery` now renders `UnavailableHomeAggregate` on isError, so its error

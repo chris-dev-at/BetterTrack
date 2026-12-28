@@ -21,7 +21,6 @@ import { useResource } from '../useResource';
 import { useWorkspaceEyebrow } from '../useWorkspaceEyebrow';
 import { pageRange, useOffsetSnapBack } from '../components/ListPagination';
 import { Modal } from '../components/Modal';
-import { NotificationExportButton } from '../components/NotificationExportButton';
 import { WorkspaceTabs } from '../components/WorkspaceTabs';
 import {
   Alert,
@@ -260,10 +259,7 @@ export function UsersPage() {
         title={t('admin.users.title')}
         description={t('admin.users.subtitle')}
         actions={
-          <>
-            <NotificationExportButton />
-            <Button onClick={() => setDialog({ type: 'create' })}>{t('admin.users.create')}</Button>
-          </>
+          <Button onClick={() => setDialog({ type: 'create' })}>{t('admin.users.create')}</Button>
         }
       />
 

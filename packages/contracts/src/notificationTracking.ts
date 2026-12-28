@@ -128,18 +128,22 @@ export const notificationTrackingStatusSchema = z.object({
 });
 export type NotificationTrackingStatus = z.infer<typeof notificationTrackingStatusSchema>;
 
+/** A record that still holds its content. */
+export const storedTrackedNotificationSchema = z.object({
+  deleted: z.literal(false),
+  id: z.string().uuid(),
+  receivedAt: z.string().datetime(),
+  postedAt: z.string().datetime(),
+  packageName: z.string(),
+  appLabel: z.string(),
+  content: trackedNotificationContentSchema,
+  device: trackedNotificationDeviceSchema.nullable(),
+});
+export type StoredTrackedNotification = z.infer<typeof storedTrackedNotificationSchema>;
+
 /** One record. A deleted one carries no app and no content: there is none left. */
 export const trackedNotificationSchema = z.discriminatedUnion('deleted', [
-  z.object({
-    deleted: z.literal(false),
-    id: z.string().uuid(),
-    receivedAt: z.string().datetime(),
-    postedAt: z.string().datetime(),
-    packageName: z.string(),
-    appLabel: z.string(),
-    content: trackedNotificationContentSchema,
-    device: trackedNotificationDeviceSchema.nullable(),
-  }),
+  storedTrackedNotificationSchema,
   z.object({
     deleted: z.literal(true),
     id: z.string().uuid(),
@@ -164,6 +168,47 @@ export const trackedNotificationListResponseSchema = z.object({
 export type TrackedNotificationListResponse = z.infer<typeof trackedNotificationListResponseSchema>;
 
 // ── Admin side ───────────────────────────────────────────────────────────────
+
+/**
+ * Who is collecting, and whether anything arrives. Counts and app names only:
+ * this read never opens a record, so it is safe to poll.
+ */
+export const adminNotificationTrackingOverviewSchema = z.object({
+  users: z.array(
+    z.object({
+      userId: z.string().uuid(),
+      username: z.string(),
+      betaProgram: z.boolean(),
+      stored: z.number().int().nonnegative(),
+      deleted: z.number().int().nonnegative(),
+      /** Newest arrival, records deleted since included. `null` = nothing ever came in. */
+      lastReceivedAt: z.string().datetime().nullable(),
+      /** Apps with at least one stored record, most records first. */
+      apps: z.array(
+        z.object({
+          packageName: z.string(),
+          appLabel: z.string(),
+          count: z.number().int().positive(),
+          lastReceivedAt: z.string().datetime(),
+        }),
+      ),
+    }),
+  ),
+});
+export type AdminNotificationTrackingOverview = z.infer<
+  typeof adminNotificationTrackingOverviewSchema
+>;
+
+/** One page of one person's stored records, newest first. Deleted ones are left out. */
+export const adminTrackedNotificationListResponseSchema = z.object({
+  userId: z.string().uuid(),
+  username: z.string(),
+  notifications: z.array(storedTrackedNotificationSchema),
+  nextBefore: z.string().uuid().nullable(),
+});
+export type AdminTrackedNotificationListResponse = z.infer<
+  typeof adminTrackedNotificationListResponseSchema
+>;
 
 /** The download: user → app → notifications, oldest first. */
 export const adminNotificationTrackingExportSchema = z.object({

@@ -22,6 +22,16 @@ export interface TrackedNotificationPageQuery {
   limit: number;
   before?: string | undefined;
   packageName?: string | undefined;
+  /** Leave tombstones out. */
+  storedOnly?: boolean | undefined;
+}
+
+export interface TrackedNotificationAppCount {
+  userId: string;
+  packageName: string;
+  appLabel: string;
+  count: number;
+  lastReceivedAt: Date;
 }
 
 const storedCount = sql<number>`cast(count(*) filter (where ${trackedNotifications.deletedAt} is null) as int)`;
@@ -58,6 +68,7 @@ export function createTrackedNotificationRepository(db: Database) {
             eq(trackedNotifications.userId, userId),
             query.before ? lt(trackedNotifications.id, query.before) : undefined,
             query.packageName ? eq(trackedNotifications.packageName, query.packageName) : undefined,
+            query.storedOnly ? isNull(trackedNotifications.deletedAt) : undefined,
           ),
         )
         .orderBy(desc(trackedNotifications.id))
@@ -144,6 +155,49 @@ export function createTrackedNotificationRepository(db: Database) {
         .where(or(eq(users.betaProgram, true), isNotNull(trackedNotifications.id)))
         .groupBy(users.id, users.username, users.betaProgram)
         .orderBy(asc(users.username));
+    },
+
+    /** Stored records per account and app, most first. Never selects `content`. */
+    async listAppCounts(): Promise<TrackedNotificationAppCount[]> {
+      const count = sql<number>`cast(count(*) as int)`;
+      const rows = await db
+        .select({
+          userId: trackedNotifications.userId,
+          packageName: trackedNotifications.packageName,
+          // An app can be renamed; the newest label wins, as in the export.
+          appLabel: sql<string>`(array_agg(${trackedNotifications.appLabel} order by ${trackedNotifications.id} desc))[1]`,
+          count,
+          lastReceivedAt: max(trackedNotifications.receivedAt),
+        })
+        .from(trackedNotifications)
+        .where(isNull(trackedNotifications.deletedAt))
+        .groupBy(trackedNotifications.userId, trackedNotifications.packageName)
+        .orderBy(desc(count), asc(trackedNotifications.packageName));
+      return rows.map((row) => ({
+        ...row,
+        packageName: row.packageName!,
+        lastReceivedAt: row.lastReceivedAt!,
+      }));
+    },
+
+    /** `null` = no such account. */
+    async findUsername(userId: string): Promise<string | null> {
+      const [row] = await db
+        .select({ username: users.username })
+        .from(users)
+        .where(eq(users.id, userId))
+        .limit(1);
+      return row?.username ?? null;
+    },
+
+    /** Whether `id` is one of this account's records, deleted ones included. */
+    async owns(userId: string, id: string): Promise<boolean> {
+      const [row] = await db
+        .select({ id: trackedNotifications.id })
+        .from(trackedNotifications)
+        .where(and(eq(trackedNotifications.id, id), eq(trackedNotifications.userId, userId)))
+        .limit(1);
+      return row !== undefined;
     },
   };
 }

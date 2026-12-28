@@ -21,6 +21,7 @@ import { ApiKeysPage } from './pages/ApiKeysPage';
 import { OAuthAppsPage } from './pages/OAuthAppsPage';
 import { OverviewPage } from './pages/OverviewPage';
 import { MarketDataPage } from './pages/MarketDataPage';
+import { PhoneNotificationsPage } from './pages/PhoneNotificationsPage';
 import { ProblemsPage } from './pages/ProblemsPage';
 import { ProvidersPage } from './pages/ProvidersPage';
 import { RegistrationPage } from './pages/RegistrationPage';
@@ -75,6 +76,7 @@ function AdminShell() {
         <Route path="users/:userId" element={<UserDetailPage />} />
         <Route path="registration" element={<RegistrationPage />} />
         <Route path="invites" element={<InvitesPage />} />
+        <Route path="phone-notifications" element={<PhoneNotificationsPage />} />
         {/* W6's home in the IA, holding a placeholder until the factory ships
             (#1406, Chief ruling 2026-08-29). */}
         <Route path="test-accounts" element={<TestAccountsPage />} />

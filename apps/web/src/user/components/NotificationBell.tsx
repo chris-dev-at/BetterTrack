@@ -6,7 +6,7 @@ import { REALTIME_SERVER_EVENTS } from '@bettertrack/contracts';
 import type { MarkReadRequest, Notification } from '@bettertrack/contracts';
 
 import { useT } from '../../i18n';
-import { getFormatLocale } from '../../lib/format';
+import { formatRelativeTime } from '../../lib/format';
 import { notificationText } from '../../lib/notificationText';
 import { listNotifications, markNotificationsRead } from '../../lib/notificationsApi';
 import { useRealtimeEvent } from '../../lib/realtime';
@@ -113,32 +113,6 @@ function notificationLink(notification: Notification): string | null {
 
 const POLL_INTERVAL_MS = 30_000;
 const NOTIFICATIONS_QUERY_KEY = ['notifications'];
-
-// Cached per locale — Intl formatter construction is expensive and this runs
-// once per notification row per render. Rebuilt only when the language switches.
-let relativeFormatter: Intl.RelativeTimeFormat | null = null;
-let relativeFormatterLocale = '';
-
-function relativeTimeFormatter(): Intl.RelativeTimeFormat {
-  const locale = getFormatLocale();
-  if (!relativeFormatter || relativeFormatterLocale !== locale) {
-    relativeFormatter = new Intl.RelativeTimeFormat(locale, { numeric: 'auto' });
-    relativeFormatterLocale = locale;
-  }
-  return relativeFormatter;
-}
-
-/** ISO timestamp → short relative label ("5m ago", "in 2h" never occurs — all past). */
-function formatRelativeTime(iso: string): string {
-  const formatter = relativeTimeFormatter();
-  const diffMs = new Date(iso).getTime() - Date.now();
-  const diffMinutes = Math.round(diffMs / 60_000);
-  if (Math.abs(diffMinutes) < 60) return formatter.format(diffMinutes, 'minute');
-  const diffHours = Math.round(diffMinutes / 60);
-  if (Math.abs(diffHours) < 24) return formatter.format(diffHours, 'hour');
-  const diffDays = Math.round(diffHours / 24);
-  return formatter.format(diffDays, 'day');
-}
 
 function NotificationRow({
   notification,
