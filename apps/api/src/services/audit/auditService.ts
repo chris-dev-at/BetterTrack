@@ -67,6 +67,11 @@ export const AuditAction = {
   UserBetaProgramChanged: 'user.beta_program_changed',
   /** An admin downloaded the collected phone notifications; `meta` carries counts only. */
   NotificationTrackingExported: 'notification_tracking.exported',
+  /**
+   * An admin opened one person's phone notifications, or changed the app filter.
+   * `meta` carries the app filter and the page's record count, never content.
+   */
+  NotificationTrackingViewed: 'notification_tracking.viewed',
   UserRoleChanged: 'user.role_changed',
   UserUsernameChanged: 'user.username_changed',
   UserEmailChanged: 'user.email_changed',
@@ -281,6 +286,7 @@ export const AUDIT_PRESET_ACTIONS = {
     AuditAction.UserChatUnbanned,
     AuditAction.UserBetaProgramChanged,
     AuditAction.NotificationTrackingExported,
+    AuditAction.NotificationTrackingViewed,
     AuditAction.AdminUserNoteAdded,
     AuditAction.AdminUserNoteDeleted,
     AuditAction.InviteCreated,

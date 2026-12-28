@@ -500,6 +500,8 @@ const componentSchemas = {
   UploadTrackedNotificationsRequest: contracts.uploadTrackedNotificationsRequestSchema,
   UploadTrackedNotificationsResponse: contracts.uploadTrackedNotificationsResponseSchema,
   AdminNotificationTrackingExport: contracts.adminNotificationTrackingExportSchema,
+  AdminNotificationTrackingOverview: contracts.adminNotificationTrackingOverviewSchema,
+  AdminTrackedNotificationListResponse: contracts.adminTrackedNotificationListResponseSchema,
   AdminFeedbackListResponse: contracts.adminFeedbackListResponseSchema,
   AdminFeedbackSubmission: contracts.adminFeedbackSubmissionSchema,
   UpdateFeedbackStatusRequest: contracts.updateFeedbackStatusRequestSchema,
@@ -2303,6 +2305,26 @@ const endpoints: EndpointDef[] = [
     params: contracts.idParamSchema,
     status: 200,
     response: R.OkResponse,
+  },
+  {
+    method: 'get',
+    path: '/admin/notification-tracking/overview',
+    tag: 'Admin',
+    summary:
+      'Beta members and everyone with tracked phone notifications: counts per app, no content.',
+    status: 200,
+    response: R.AdminNotificationTrackingOverview,
+  },
+  {
+    method: 'get',
+    path: '/admin/notification-tracking/users/{id}/notifications',
+    tag: 'Admin',
+    summary:
+      'One person’s stored phone notifications, newest first (audit-logged once per read, not per page).',
+    params: contracts.idParamSchema,
+    query: contracts.trackedNotificationListQuerySchema,
+    status: 200,
+    response: R.AdminTrackedNotificationListResponse,
   },
   {
     method: 'get',

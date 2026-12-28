@@ -251,6 +251,7 @@ const ADMIN_CORE_ROUTES = [
   '/admin/users/:userId',
   '/admin/registration',
   '/admin/invites',
+  '/admin/phone-notifications',
   '/admin/test-accounts',
   '/admin/oauth-apps',
   '/admin/api-keys',
@@ -2078,6 +2079,14 @@ const ADMIN_OVERLAY_EXCLUSIONS: readonly AdminOverlayExclusion[] = [
     routes: ['/admin/invites'],
     justification:
       'Same Modal panel, shown once after a real invite is minted; every other spec that mints one drives the invite flow rather than this dialog.',
+  },
+  {
+    surface: 'phone notification detail',
+    sources: ['apps/web/src/admin/components/TrackedNotificationDetail.tsx'],
+    overlays: 1,
+    routes: ['/admin/phone-notifications'],
+    justification:
+      'Same Modal panel, opened from a record only the official Android app of a beta member can upload; the key/value rows inside are the ones the measured audit drawer holds.',
   },
   {
     surface: 'API key audit trail',

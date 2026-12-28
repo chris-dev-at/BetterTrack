@@ -1,11 +1,13 @@
 import { createHash, randomBytes, randomUUID } from 'node:crypto';
 
-import { eq } from 'drizzle-orm';
+import { and, eq } from 'drizzle-orm';
 import request from 'supertest';
 import { beforeAll, describe, expect, it } from 'vitest';
 
 import {
   adminNotificationTrackingExportSchema,
+  adminNotificationTrackingOverviewSchema,
+  adminTrackedNotificationListResponseSchema,
   createApiKeyResponseSchema,
   notificationTrackingStatusSchema,
   trackedNotificationListResponseSchema,
@@ -21,6 +23,9 @@ import { createTestApp, type SeededUser, type TestHarness } from '../testing/cre
 const XRW = ['X-Requested-With', 'BetterTrack'] as const;
 const BASE = '/api/v1/notification-tracking';
 const EXPORT = '/api/v1/admin/notification-tracking/export';
+const OVERVIEW = '/api/v1/admin/notification-tracking/overview';
+const recordsOf = (userId: string, query = '') =>
+  `/api/v1/admin/notification-tracking/users/${userId}/notifications${query}`;
 const MOBILE = FIRST_PARTY_CLIENTS.find((client) => client.name === 'BetterTrackMobile')!;
 const SECRET_TEXT = 'Card payment of 12.34 EUR at Coffee Corner';
 
@@ -229,6 +234,149 @@ describe('notification tracking', () => {
       .where(eq(schema.auditLog.action, AuditAction.NotificationTrackingExported));
     expect(audits.length).toBeGreaterThan(0);
     expect(JSON.stringify(audits)).not.toContain(SECRET_TEXT);
+  });
+
+  it('shows the admin who is collecting, with counts per app and no content', async () => {
+    const silent = await person(true);
+    const outsider = await person(false);
+    const { user, agent } = await person(true);
+    await upload(agent, [
+      item({ appLabel: 'Bank (old name)' }),
+      item({ packageName: 'at.broker.app', appLabel: 'Broker' }),
+    ]);
+    await upload(agent, [item({ content: { title: 'to be deleted' } }), item()]);
+    const newest = (await listOf(agent)).notifications[0]!;
+    await agent.delete(`${BASE}/notifications/${newest.id}`).set(...XRW);
+    await setBeta(user.id, false);
+
+    const response = await adminAgent.get(OVERVIEW);
+    expect(response.status).toBe(200);
+    expect(response.headers['cache-control']).toBe('no-store');
+    expect(JSON.stringify(response.body)).not.toContain(SECRET_TEXT);
+    const { users } = adminNotificationTrackingOverviewSchema.parse(response.body);
+    expect(users.find((row) => row.userId === silent.user.id)).toEqual({
+      userId: silent.user.id,
+      username: silent.user.username,
+      betaProgram: true,
+      stored: 0,
+      deleted: 0,
+      lastReceivedAt: null,
+      apps: [],
+    });
+    expect(users.some((row) => row.userId === outsider.user.id)).toBe(false);
+    expect(users.find((row) => row.userId === user.id)).toMatchObject({
+      betaProgram: false,
+      stored: 3,
+      deleted: 1,
+      lastReceivedAt: newest.receivedAt,
+      apps: [
+        { packageName: 'at.bank.app', appLabel: 'Bank', count: 2 },
+        { packageName: 'at.broker.app', appLabel: 'Broker', count: 1 },
+      ],
+    });
+  });
+
+  it('never opens a record for the overview', async () => {
+    const { user, agent } = await person(true);
+    await upload(agent, [item()]);
+    // Unreadable content breaks every read that decrypts.
+    const mine = eq(schema.trackedNotifications.userId, user.id);
+    await harness.db.update(schema.trackedNotifications).set({ content: 'garbage' }).where(mine);
+    expect((await adminAgent.get(recordsOf(user.id))).status).toBe(500);
+    expect((await adminAgent.get(OVERVIEW)).status).toBe(200);
+    await harness.db.delete(schema.trackedNotifications).where(mine);
+  });
+
+  it('gives the admin one person’s stored records, paged and filtered by app', async () => {
+    const other = await person(true);
+    await upload(other.agent, [item({ content: { title: 'someone else' } })]);
+    const { user, agent } = await person(true);
+    await upload(agent, [
+      item({ postedAt: '2026-12-26T08:00:00.000Z', content: { title: 'oldest' } }),
+      item({ postedAt: '2026-12-26T09:00:00.000Z', packageName: 'at.broker.app' }),
+      item({ postedAt: '2026-12-26T10:00:00.000Z', content: { title: 'deleted' } }),
+      item({ postedAt: '2026-12-26T11:00:00.000Z', content: { title: 'newest' } }),
+    ]);
+    const gone = (await listOf(agent)).notifications[1]!;
+    await agent.delete(`${BASE}/notifications/${gone.id}`).set(...XRW);
+
+    const page = async (query = '') => {
+      const response = await adminAgent.get(recordsOf(user.id, query));
+      expect(response.status, JSON.stringify(response.body)).toBe(200);
+      expect(response.headers['cache-control']).toBe('no-store');
+      return adminTrackedNotificationListResponseSchema.parse(response.body);
+    };
+    const first = await page('?limit=2');
+    expect(first).toMatchObject({ userId: user.id, username: user.username });
+    expect(first.notifications.map((row) => row.content.title)).toEqual(['newest', 'Bank']);
+    expect(first.notifications[0]!.device).toEqual({ model: 'Test phone' });
+    const second = await page(`?limit=2&before=${first.nextBefore}`);
+    expect(second.notifications.map((row) => row.content.title)).toEqual(['oldest']);
+    expect(second.nextBefore).toBeNull();
+
+    expect((await page('?packageName=at.broker.app')).notifications).toHaveLength(1);
+    expect((await page('?packageName=at.unknown.app')).notifications).toEqual([]);
+    expect((await adminAgent.get(recordsOf(user.id, '?limit=101'))).status).toBe(400);
+  });
+
+  it('audits the start of a read, not every further page, and never its content', async () => {
+    const { user, agent } = await person(true);
+    await upload(agent, [item(), item(), item({ packageName: 'at.broker.app' })]);
+    const audits = () =>
+      harness.db
+        .select()
+        .from(schema.auditLog)
+        .where(
+          and(
+            eq(schema.auditLog.action, AuditAction.NotificationTrackingViewed),
+            eq(schema.auditLog.targetId, user.id),
+          ),
+        );
+
+    await adminAgent.get(OVERVIEW);
+    expect(await audits()).toHaveLength(0);
+
+    const first = await adminAgent.get(recordsOf(user.id, '?limit=1'));
+    await adminAgent.get(recordsOf(user.id, `?limit=1&before=${first.body.nextBefore}`));
+    const opened = await audits();
+    expect(opened).toHaveLength(1);
+    expect(opened[0]).toMatchObject({
+      targetType: 'user',
+      meta: { notifications: 1, packageName: null },
+    });
+    expect(opened[0]!.actorId).toBeTruthy();
+
+    await adminAgent.get(recordsOf(user.id, '?packageName=at.broker.app'));
+    expect((await audits()).map((row) => row.meta)).toContainEqual({
+      notifications: 1,
+      packageName: 'at.broker.app',
+    });
+
+    // A made-up cursor above every id reads the first page, so it is a new read.
+    const forged = await adminAgent.get(
+      recordsOf(user.id, '?before=ffffffff-ffff-4fff-bfff-ffffffffffff'),
+    );
+    expect(forged.body.notifications).toHaveLength(3);
+    const all = await audits();
+    expect(all).toHaveLength(3);
+    expect(JSON.stringify(all)).not.toContain(SECRET_TEXT);
+  });
+
+  it('hides the admin reads from everybody else, and an unknown person is a 404', async () => {
+    const { user, agent } = await person(true);
+    for (const path of [OVERVIEW, recordsOf(user.id)]) {
+      const exported = await agent.get(EXPORT);
+      const refused = await agent.get(path);
+      expect(refused.status, path).toBe(404);
+      expect(refused.body.error.code, path).toBe(exported.body.error.code);
+      expect((await request(harness.app).get(path)).status, path).toBe(
+        (await request(harness.app).get(EXPORT)).status,
+      );
+      expect((await request(harness.app).get(path)).status, path).toBeGreaterThanOrEqual(400);
+    }
+    const unknown = await adminAgent.get(recordsOf(randomUUID()));
+    expect(unknown.status).toBe(404);
+    expect(unknown.body.error.code).toBe('USER_NOT_FOUND');
   });
 
   it('admits the official app and refuses a personal API key holding the same scope', async () => {

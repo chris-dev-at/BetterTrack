@@ -111,6 +111,7 @@ export const ADMIN_WORKSPACES: readonly AdminWorkspace[] = [
       { to: '/admin/users', labelKey: 'admin.nav.users' },
       { to: '/admin/registration', labelKey: 'admin.nav.registration' },
       { to: '/admin/invites', labelKey: 'admin.nav.invites' },
+      { to: '/admin/phone-notifications', labelKey: 'admin.nav.phoneNotifications' },
       {
         to: '/admin/test-accounts',
         labelKey: 'admin.nav.testAccounts',

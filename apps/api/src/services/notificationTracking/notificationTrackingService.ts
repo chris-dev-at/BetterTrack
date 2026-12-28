@@ -1,6 +1,9 @@
 import type {
   AdminNotificationTrackingExport,
+  AdminNotificationTrackingOverview,
+  AdminTrackedNotificationListResponse,
   NotificationTrackingStatus,
+  StoredTrackedNotification,
   TrackedNotification,
   TrackedNotificationContent,
   TrackedNotificationDevice,
@@ -47,15 +50,7 @@ export function createNotificationTrackingService(deps: NotificationTrackingServ
   const open = (row: TrackedNotificationRow): SealedBody =>
     JSON.parse(decryptSecret(row.content!, encryptionKey)) as SealedBody;
 
-  function toWire(row: TrackedNotificationRow): TrackedNotification {
-    if (row.deletedAt) {
-      return {
-        deleted: true,
-        id: row.id,
-        receivedAt: row.receivedAt.toISOString(),
-        deletedAt: row.deletedAt.toISOString(),
-      };
-    }
+  function toStored(row: TrackedNotificationRow): StoredTrackedNotification {
     const { content, device } = open(row);
     return {
       deleted: false,
@@ -66,6 +61,16 @@ export function createNotificationTrackingService(deps: NotificationTrackingServ
       appLabel: row.appLabel!,
       content,
       device,
+    };
+  }
+
+  function toWire(row: TrackedNotificationRow): TrackedNotification {
+    if (!row.deletedAt) return toStored(row);
+    return {
+      deleted: true,
+      id: row.id,
+      receivedAt: row.receivedAt.toISOString(),
+      deletedAt: row.deletedAt.toISOString(),
     };
   }
 
@@ -129,6 +134,70 @@ export function createNotificationTrackingService(deps: NotificationTrackingServ
       const row = await repo.erase(userId, id);
       if (!row) throw notFound('Notification not found.');
       return toWire(row);
+    },
+
+    /** Beta members and everybody with records: counts only, nothing is decrypted. */
+    async adminOverview(): Promise<AdminNotificationTrackingOverview> {
+      const [people, appCounts] = await Promise.all([
+        repo.listTrackedUsers(),
+        repo.listAppCounts(),
+      ]);
+      return {
+        users: people.map((person) => ({
+          userId: person.userId,
+          username: person.username,
+          betaProgram: person.enabled,
+          stored: person.stored,
+          deleted: person.deleted,
+          lastReceivedAt: person.lastReceivedAt?.toISOString() ?? null,
+          apps: appCounts
+            .filter((app) => app.userId === person.userId)
+            .map((app) => ({
+              packageName: app.packageName,
+              appLabel: app.appLabel,
+              count: app.count,
+              lastReceivedAt: app.lastReceivedAt.toISOString(),
+            })),
+        })),
+      };
+    },
+
+    /**
+     * One page of one person's stored records. Audited when it STARTS a read
+     * (opening the person, another app filter, a refresh); a following page
+     * belongs to a read that is already on record. Only a cursor that really is
+     * one of this person's records counts as "following", so an invented one
+     * cannot skip the entry.
+     */
+    async adminList(
+      actor: Actor,
+      userId: string,
+      query: TrackedNotificationListQuery,
+    ): Promise<AdminTrackedNotificationListResponse> {
+      const username = await repo.findUsername(userId);
+      if (username === null) throw notFound('User not found.', 'USER_NOT_FOUND');
+      const [continues, rows] = await Promise.all([
+        query.before ? repo.owns(userId, query.before) : false,
+        repo.listPage(userId, { ...query, limit: query.limit + 1, storedOnly: true }),
+      ]);
+      const page = rows.slice(0, query.limit);
+      const notifications = page.map(toStored);
+      if (!continues) {
+        await audit.record({
+          actorId: actor.id,
+          action: AuditAction.NotificationTrackingViewed,
+          targetType: 'user',
+          targetId: userId,
+          ip: actor.ip,
+          meta: { notifications: page.length, packageName: query.packageName ?? null },
+        });
+      }
+      return {
+        userId,
+        username,
+        notifications,
+        nextBefore: rows.length > query.limit ? page[page.length - 1]!.id : null,
+      };
     },
 
     /** Everything collected, grouped user → app, oldest first. Audited. */

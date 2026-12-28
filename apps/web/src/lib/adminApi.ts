@@ -9,6 +9,7 @@ import {
   adminHealthResponseSchema,
   adminInviteListResponseSchema,
   adminNotificationTrackingExportSchema,
+  adminNotificationTrackingOverviewSchema,
   adminOpsJobsResponseSchema,
   adminOpsProvidersResponseSchema,
   adminStatsSchema,
@@ -17,6 +18,7 @@ import {
   adminUserSchema,
   adminUserAccessResponseSchema,
   adminUserSharingResponseSchema,
+  adminTrackedNotificationListResponseSchema,
   adminUserSupportResponseSchema,
   adminUserNoteSchema,
   adminUserNoteListResponseSchema,
@@ -65,6 +67,8 @@ import {
   type AdminBackupStatusResponse,
   type AdminHealthResponse,
   type AdminNotificationTrackingExport,
+  type AdminNotificationTrackingOverview,
+  type AdminTrackedNotificationListResponse,
   type AdminOpsJobsResponse,
   type AdminOpsProvidersResponse,
   type AdminFeedbackListResponse,
@@ -363,6 +367,27 @@ export async function updateUser(id: string, body: UpdateUserRequest): Promise<A
 export async function exportNotificationTracking(): Promise<AdminNotificationTrackingExport> {
   const data = await apiRequest<unknown>('/admin/notification-tracking/export');
   return adminNotificationTrackingExportSchema.parse(data);
+}
+
+/** Who sends phone notifications, and how many per app. No content, so it may be polled. */
+export async function getNotificationTrackingOverview(
+  signal?: AbortSignal,
+): Promise<AdminNotificationTrackingOverview> {
+  const data = await apiRequest<unknown>('/admin/notification-tracking/overview', { signal });
+  return adminNotificationTrackingOverviewSchema.parse(data);
+}
+
+/** One page of a person's phone notifications; a page without `before` is audit-logged. */
+export async function listTrackedNotifications(
+  userId: string,
+  params: { before?: string; packageName?: string | undefined } = {},
+  signal?: AbortSignal,
+): Promise<AdminTrackedNotificationListResponse> {
+  const data = await apiRequest<unknown>(
+    `/admin/notification-tracking/users/${encodeURIComponent(userId)}/notifications`,
+    { query: { before: params.before, packageName: params.packageName }, signal },
+  );
+  return adminTrackedNotificationListResponseSchema.parse(data);
 }
 
 export async function bulkUserAction(body: BulkUserActionRequest): Promise<BulkUserActionResponse> {

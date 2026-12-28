@@ -27,6 +27,7 @@ test('the People workspace is folded, and it declares its tabs', () => {
     '/admin/users',
     '/admin/registration',
     '/admin/invites',
+    '/admin/phone-notifications',
     '/admin/test-accounts',
   ]);
   // Folding means the rail stops listing the child pages.
@@ -237,6 +238,7 @@ test('renders as navigation links, not as an ARIA tablist', () => {
     '/admin/users',
     '/admin/registration',
     '/admin/invites',
+    '/admin/phone-notifications',
     '/admin/test-accounts',
   ]);
   expect(within(nav).getByRole('link', { name: /Registration/ })).toHaveAttribute(
